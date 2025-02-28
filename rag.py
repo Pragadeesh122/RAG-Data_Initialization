@@ -5,6 +5,7 @@ from langchain_community.embeddings import HuggingFaceBgeEmbeddings
 from langchain_pinecone import PineconeVectorStore
 from langchain_community.document_loaders import PyPDFDirectoryLoader
 from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_openai import OpenAIEmbeddings
 import logging
 from dotenv import load_dotenv
 
@@ -13,18 +14,15 @@ def get_vector_store():
     load_dotenv()
     pinecone_api_key = os.environ.get("PINECONE_API_KEY")
     pinecone = Pinecone(api_key=pinecone_api_key)
+    open_api_key = os.environ.get("OPEN_API_KEY")
     
     index_name = "nalvar"
     index = pinecone.Index(index_name)
     
-    model_name = "BAAI/bge-large-en-v1.5"
-    model_kwargs = {"device": "cpu"}
-    encode_kwargs = {"normalize_beddings": True}
-    embeddings = HuggingFaceBgeEmbeddings(
-        model_name=model_name, 
-        model_kwargs=model_kwargs,
-        encode_kwargs=encode_kwargs
-    )
+    # model_name = "BAAI/bge-large-en-v1.5"
+    # model_kwargs = {"device": "cpu"}
+    # encode_kwargs = {"normalize_beddings": True}
+    embeddings = OpenAIEmbeddings(model="text-embedding-3-large", api_key=open_api_key)
 
     
     return PineconeVectorStore(index=index, embedding=embeddings)
@@ -39,6 +37,7 @@ def initialize_vector_store():
     pinecone_api_key = os.environ.get("PINECONE_API_KEY")
 
     pinecone = Pinecone(api_key=pinecone_api_key)
+    open_api_key = os.environ.get("OPEN_API_KEY")
 
 
     index_name = "nalvar"
@@ -51,7 +50,7 @@ def initialize_vector_store():
     if index_name not in existing_indices:
         pinecone.create_index(
             name=index_name,
-            dimension=1024,
+            dimension=3072,
             metric="cosine",
             spec=ServerlessSpec(cloud="aws",region="us-east-1")
         )
@@ -63,11 +62,11 @@ def initialize_vector_store():
 
     index = pinecone.Index(index_name)
 
-    model_name = "BAAI/bge-large-en-v1.5"
-    model_kwargs= {"device":"cpu"}
-    encode_kwargs = {"normalize_embeddings": True}
+    # model_name = "BAAI/bge-large-en-v1.5"
+    # model_kwargs= {"device":"cpu"}
+    # encode_kwargs = {"normalize_embeddings": True}
 
-    embeddings = HuggingFaceBgeEmbeddings(model_name=model_name, model_kwargs=model_kwargs,encode_kwargs=encode_kwargs)
+    embeddings = OpenAIEmbeddings(model="text-embedding-3-large", api_key=open_api_key)
 
     vector_store = PineconeVectorStore(index=index, embedding=embeddings)
 
