@@ -4,7 +4,7 @@ from pinecone import Pinecone, ServerlessSpec
 from langchain_community.embeddings import HuggingFaceBgeEmbeddings
 from langchain_pinecone import PineconeVectorStore
 from langchain_community.document_loaders import PyPDFDirectoryLoader
-from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_openai import OpenAIEmbeddings
 import logging
 from dotenv import load_dotenv
@@ -14,7 +14,7 @@ def get_vector_store():
     load_dotenv()
     pinecone_api_key = os.environ.get("PINECONE_API_KEY")
     pinecone = Pinecone(api_key=pinecone_api_key)
-    open_api_key = os.environ.get("OPEN_API_KEY")
+    open_api_key = os.environ.get("OPENAI_API_KEY")
     
     index_name = "nalvar"
     index = pinecone.Index(index_name)
@@ -37,7 +37,7 @@ def initialize_vector_store():
     pinecone_api_key = os.environ.get("PINECONE_API_KEY")
 
     pinecone = Pinecone(api_key=pinecone_api_key)
-    open_api_key = os.environ.get("OPEN_API_KEY")
+    open_api_key = os.environ.get("OPENAI_API_KEY")
 
 
     index_name = "nalvar"
@@ -71,7 +71,7 @@ def initialize_vector_store():
     vector_store = PineconeVectorStore(index=index, embedding=embeddings)
 
 
-    pdf_directory = "./nalvar_data"
+    pdf_directory = "./data"
     loader = PyPDFDirectoryLoader(pdf_directory)
     documents = loader.load()
     logger.info(f"Loaded {len(documents)} PDFs")
