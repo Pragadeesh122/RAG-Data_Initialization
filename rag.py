@@ -3,44 +3,40 @@ import time
 from pinecone import Pinecone, ServerlessSpec
 from langchain_community.embeddings import HuggingFaceBgeEmbeddings
 from langchain_pinecone import PineconeVectorStore
-from langchain_community.document_loaders import PyPDFDirectoryLoader
+from langchain_community.document_loaders import PyPDFDirectoryLoader, PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_openai import OpenAIEmbeddings
 import logging
+from pathlib import Path
 from dotenv import load_dotenv
 
 
-def get_vector_store():
+def get_pinecone_client() -> Pinecone:
     load_dotenv()
-    pinecone_api_key = os.environ.get("PINECONE_API_KEY")
-    pinecone = Pinecone(api_key=pinecone_api_key)
+    return Pinecone(api_key=os.environ.get("PINECONE_API_KEY"))
+
+
+def get_vector_store(index_name="nalvar"):
+    pinecone = get_pinecone_client()
     open_api_key = os.environ.get("OPENAI_API_KEY")
-    
-    index_name = "nalvar"
+
     index = pinecone.Index(index_name)
-    
+
     # model_name = "BAAI/bge-large-en-v1.5"
     # model_kwargs = {"device": "cpu"}
     # encode_kwargs = {"normalize_beddings": True}
     embeddings = OpenAIEmbeddings(model="text-embedding-3-large", api_key=open_api_key)
 
-    
+
     return PineconeVectorStore(index=index, embedding=embeddings)
 
-def initialize_vector_store():
+def initialize_vector_store(data_source : str, index_name : str, is_directory : bool = False):
 
     logging.basicConfig(level=logging.INFO)
     logger = logging.getLogger(__name__)
 
-    load_dotenv()
-
-    pinecone_api_key = os.environ.get("PINECONE_API_KEY")
-
-    pinecone = Pinecone(api_key=pinecone_api_key)
+    pinecone = get_pinecone_client()
     open_api_key = os.environ.get("OPENAI_API_KEY")
-
-
-    index_name = "nalvar"
 
 
     existing_indices = [index["name"] for index in pinecone.list_indexes()]
@@ -71,10 +67,14 @@ def initialize_vector_store():
     vector_store = PineconeVectorStore(index=index, embedding=embeddings)
 
 
-    pdf_directory = "./data"
-    loader = PyPDFDirectoryLoader(pdf_directory)
+    data_path = Path(data_source)
+    if is_directory:
+        loader = PyPDFDirectoryLoader(data_path)
+    else:
+        loader = PyPDFLoader(str(data_path))
     documents = loader.load()
-    logger.info(f"Loaded {len(documents)} PDFs")
+    pdf_count = len(set(doc.metadata["source"] for doc in documents))
+    logger.info(f"Loaded {pdf_count} PDF(s) with {len(documents)} page(s)")
 
     text_splitter = RecursiveCharacterTextSplitter(chunk_size=3000,chunk_overlap=400, separators=["\n\n", "\n", " ", ""],add_start_index=True)
 
@@ -87,4 +87,15 @@ def initialize_vector_store():
 
     return vector_store
 
+
+def delete_vector_store(index_name : str):
+    pinecone = get_pinecone_client()
+
+    existing_indices = [index["name"] for index in pinecone.list_indexes()]
+
+    if index_name not in existing_indices:
+        print(f"Index '{index_name}' does not exist.")
+    else:
+        pinecone.delete_index(index_name)
+        print(f"Index '{index_name}' deleted successfully.")
 

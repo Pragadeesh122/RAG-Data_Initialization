@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rag-data-initialization"
+version = "0.1.0"
+description = "RAG Data Initialization CLI for ingesting documents into Pinecone"
+requires-python = ">=3.10"
+dependencies = [
+    "pinecone>=3.0.0",
+    "langchain>=0.3.0",
+    "langchain-text-splitters>=0.3.0",
+    "langchain-core>=0.3.0",
+    "langchain-community>=0.3.0",
+    "langchain-pinecone>=0.2.0",
+    "langchain-openai>=0.2.0",
+    "langchain-google-genai>=2.0.0",
+    "langchain-ollama>=0.2.0",
+    "openai>=1.0.0",
+    "pypdf>=4.0.0",
+    "docx2pdf>=0.1.8",
+    "python-dotenv>=1.0.0",
+]
+
+[tool.setuptools]
+py-modules = ["cli", "rag", "handlers", "initialize", "delete_index", "chat"]
+packages = ["utility"]
+
+[project.scripts]
+rag = "cli:main"
