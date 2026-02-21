@@ -1,5 +1,5 @@
 import argparse
-from handlers import handle_initialize, handle_delete, handle_word_to_pdf
+from handlers import handle_initialize, handle_delete, handle_list, handle_word_to_pdf
 
 
 def main():
@@ -13,9 +13,15 @@ def main():
     init_parser.add_argument("--dir", action="store_true", help="Treat --data-source as a directory of PDFs")
     init_parser.set_defaults(func=handle_initialize)
 
+    # rag list
+    list_parser = subparsers.add_parser("list", help="List all vectors and their metadata in an index")
+    list_parser.add_argument("--index", required=True, help="Name of the Pinecone index")
+    list_parser.add_argument("--include-text", action="store_true", help="Include the text content in the output")
+    list_parser.set_defaults(func=handle_list)
+
     # rag delete
     delete_parser = subparsers.add_parser("delete", help="Delete the Pinecone vector store index")
-    delete_parser.add_argument("--index", required=True, help="Name of the Pinecone index to delete ")
+    delete_parser.add_argument("--index", required=True, help="Name of the Pinecone index to delete")
     delete_parser.set_defaults(func=handle_delete)
 
     # rag utility

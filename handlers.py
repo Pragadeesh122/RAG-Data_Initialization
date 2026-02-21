@@ -6,6 +6,11 @@ def handle_initialize(args):
     initialize_vector_store(data_source=args.data_source, index_name=args.index, is_directory=args.dir)
 
 
+def handle_list(args):
+    from rag import list_vectors
+    list_vectors(index_name=args.index, include_text=args.include_text)
+
+
 def handle_delete(args):
     from rag import delete_vector_store
     delete_vector_store(index_name=args.index)

@@ -3,3 +3,4 @@
 data
 venv
 rag_data_initialization.egg-info
+.DS_Store

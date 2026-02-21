@@ -88,6 +88,37 @@ def initialize_vector_store(data_source : str, index_name : str, is_directory : 
     return vector_store
 
 
+def list_vectors(index_name : str, include_text : bool = False):
+    pinecone = get_pinecone_client()
+    index = pinecone.Index(index_name)
+
+    results = index.list_paginated(prefix="", limit=100)
+    all_ids = [v.id for v in results.vectors]
+
+    while results.pagination and results.pagination.next:
+        results = index.list_paginated(prefix="", limit=100, pagination_token=results.pagination.next)
+        all_ids.extend(v.id for v in results.vectors)
+
+    if not all_ids:
+        print(f"No vectors found in index '{index_name}'.")
+        return
+
+    print(f"Found {len(all_ids)} vector(s) in index '{index_name}'.\n")
+
+    batch_size = 100
+    for i in range(0, len(all_ids), batch_size):
+        batch = all_ids[i:i + batch_size]
+        fetched = index.fetch(ids=batch)
+        for vec_id, vector in fetched.vectors.items():
+            metadata = vector.metadata or {}
+            print(f"  ID: {vec_id}")
+            for key, value in metadata.items():
+                if key == "text" and not include_text:
+                    continue
+                print(f"    {key}: {value}")
+            print()
+
+
 def delete_vector_store(index_name : str):
     pinecone = get_pinecone_client()
 
